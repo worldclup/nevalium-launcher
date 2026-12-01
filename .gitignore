@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.vspscc
+*.vssscc
+
+# Publish
+publish/
+*.publishsettings
+
+# Logs & temp
+*.log
+*.tmp
