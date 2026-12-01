@@ -4,45 +4,19 @@ Multi-instance Roblox launcher for Windows (WPF, .NET 8).
 
 ## Install (via terminal)
 
-This is a **private** repo, so downloads need to be authenticated with a GitHub account
-that has access. The easiest way is the [GitHub CLI](https://cli.github.com):
+Open **PowerShell** and run:
 
 ```powershell
-winget install GitHub.cli     # once, if you don't have gh
-gh auth login                 # once, sign in to your GitHub account
-```
-
-Then install (or update) with one line:
-
-```powershell
-gh api repos/worldclup/nevalium-launcher/contents/install.ps1 -H "Accept: application/vnd.github.raw" | iex
+irm https://raw.githubusercontent.com/worldclup/nevalium-launcher/main/install.ps1 | iex
 ```
 
 This downloads the latest `NevaliumLauncher.exe`, installs the WebView2 runtime if it is
 missing, and adds a Start Menu shortcut. The app is installed to
 `%LOCALAPPDATA%\NevaliumLauncher`.
 
-The exe is self-contained (no .NET install required).
-
-### Just the exe
-
-If you only want the file:
-
-```powershell
-gh release download --repo worldclup/nevalium-launcher --pattern NevaliumLauncher.exe
-```
-
-### Without GitHub CLI
-
-Set a Personal Access Token with **Contents: Read** on the repo, then run the installer:
-
-```powershell
-$env:GH_TOKEN = "github_pat_..."
-$h = @{ Authorization = "Bearer $env:GH_TOKEN"; 'User-Agent' = 'nevalium'; Accept = 'application/vnd.github.raw' }
-(irm "https://api.github.com/repos/worldclup/nevalium-launcher/contents/install.ps1" -Headers $h) | iex
-```
-
-The installer reads `$env:GH_TOKEN` to download the release asset.
+You can also just download `NevaliumLauncher.exe` from the
+[Releases page](https://github.com/worldclup/nevalium-launcher/releases) and run it directly —
+it is self-contained (no .NET install required).
 
 ## Usage
 
