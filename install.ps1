@@ -1,6 +1,11 @@
-# Nevalium Launcher installer
-# Usage (PowerShell):
-#   irm https://raw.githubusercontent.com/worldclup/nevalium-launcher/main/install.ps1 | iex
+# Nevalium Launcher installer (private repo)
+#
+# Prerequisite: access to the repo + GitHub CLI signed in once:
+#     winget install GitHub.cli    (if gh is not installed)
+#     gh auth login
+#
+# Then install / update with one line:
+#     gh api repos/worldclup/nevalium-launcher/contents/install.ps1 -H "Accept: application/vnd.github.raw" | iex
 
 $ErrorActionPreference = 'Stop'
 
@@ -12,16 +17,28 @@ $dir = Join-Path $env:LOCALAPPDATA $App
 $exe = Join-Path $dir "$App.exe"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-Write-Host "Looking up the latest release of $Repo ..." -ForegroundColor Cyan
-$headers = @{ 'User-Agent' = 'nevalium-installer'; 'Accept' = 'application/vnd.github+json' }
-$release = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest" -Headers $headers
-$asset = $release.assets | Where-Object { $_.name -eq "$App.exe" } | Select-Object -First 1
-if (-not $asset) {
-    throw "Could not find $App.exe in the latest release ($($release.tag_name)). A release may not be published yet."
+$gh = Get-Command gh -ErrorAction SilentlyContinue
+if ($gh) {
+    Write-Host "Downloading the latest $Name via GitHub CLI ..." -ForegroundColor Cyan
+    # No tag = latest release.
+    gh release download --repo $Repo --pattern "$App.exe" --dir $dir --clobber
 }
-
-Write-Host "Downloading $Name $($release.tag_name) ..." -ForegroundColor Cyan
-Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $exe -Headers @{ 'User-Agent' = 'nevalium-installer' }
+else {
+    # Fallback: a Personal Access Token with 'Contents: Read' on the repo.
+    $token = if ($env:GH_TOKEN) { $env:GH_TOKEN } elseif ($env:GITHUB_TOKEN) { $env:GITHUB_TOKEN } else { $null }
+    if (-not $token) {
+        throw "This is a private repo. Install GitHub CLI (https://cli.github.com) and run 'gh auth login', " +
+              "or set `$env:GH_TOKEN to a token with 'Contents: Read' before running this script."
+    }
+    $api = @{ Authorization = "Bearer $token"; 'User-Agent' = 'nevalium-installer'; Accept = 'application/vnd.github+json' }
+    Write-Host "Looking up the latest release of $Repo ..." -ForegroundColor Cyan
+    $release = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest" -Headers $api
+    $asset = $release.assets | Where-Object { $_.name -eq "$App.exe" } | Select-Object -First 1
+    if (-not $asset) { throw "Could not find $App.exe in the latest release ($($release.tag_name))." }
+    Write-Host "Downloading $Name $($release.tag_name) ..." -ForegroundColor Cyan
+    $dl = @{ Authorization = "Bearer $token"; 'User-Agent' = 'nevalium-installer'; Accept = 'application/octet-stream' }
+    Invoke-WebRequest -Uri $asset.url -Headers $dl -OutFile $exe
+}
 
 # Make sure the WebView2 runtime is present (needed for the Roblox login window).
 $wv2Keys = @(
@@ -51,6 +68,6 @@ $sc.Description = "$Name - multi-instance Roblox launcher"
 $sc.Save()
 
 Write-Host ""
-Write-Host "$Name $($release.tag_name) installed." -ForegroundColor Green
+Write-Host "$Name installed." -ForegroundColor Green
 Write-Host "  Location : $exe"
 Write-Host "  Launch   : Start Menu -> '$Name', or run the path above."
