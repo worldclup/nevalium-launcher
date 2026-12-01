@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         TitleBarTheme.Apply(this);
+        LogoBanner.Text = AsciiArt.Solid("NEVALIUM", AsciiArt.Block);
         SetupTrayIcon();
         _accounts = new ObservableCollection<Account>(_store.Load());
         _places = new ObservableCollection<Place>(_placeStore.Load());

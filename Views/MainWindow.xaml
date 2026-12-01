@@ -9,11 +9,13 @@
 
         <!-- Header -->
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14" Orientation="Horizontal">
-            <Image Source="/Assets/logo.png" Height="48" VerticalAlignment="Center" Margin="0,0,14,0"
-                   RenderOptions.BitmapScalingMode="HighQuality"/>
+            <Border Width="4" Height="46" CornerRadius="2" VerticalAlignment="Center" Margin="0,0,14,0"
+                    Background="{DynamicResource AccentBrush}"/>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Nevalium Launcher" FontSize="22" FontWeight="Bold"/>
-                <TextBlock Text="Multi-instance Roblox launcher" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
+                <TextBlock x:Name="LogoBanner" FontFamily="Cascadia Mono, Consolas, Courier New"
+                           FontSize="7" LineHeight="7" LineStackingStrategy="BlockLineHeight"
+                           Foreground="{DynamicResource TextBrush}"/>
+                <TextBlock Text="Multi-instance Roblox launcher" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/>
             </StackPanel>
         </StackPanel>
 

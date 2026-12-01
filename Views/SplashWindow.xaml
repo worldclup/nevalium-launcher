@@ -41,6 +41,6 @@
         <!-- ASCII loading bar, pinned to the very bottom -->
         <TextBlock x:Name="Bar" Grid.Row="1" FontFamily="Cascadia Mono, Consolas, Courier New"
                    FontSize="12" LineHeight="13" LineStackingStrategy="BlockLineHeight"
-                   Foreground="#C8D2E0" HorizontalAlignment="Center" Margin="0,2,0,4"/>
+                   Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,2,0,4"/>
     </Grid>
 </Window>

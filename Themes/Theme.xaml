@@ -8,8 +8,8 @@
     <Color x:Key="LineColor">#2A2A3A</Color>
     <Color x:Key="TextColor">#EDEDF5</Color>
     <Color x:Key="MutedColor">#8A8AA3</Color>
-    <Color x:Key="AccentColor">#7C5CFF</Color>
-    <Color x:Key="AccentSoftColor">#2A2352</Color>
+    <Color x:Key="AccentColor">#FF3B2E</Color>
+    <Color x:Key="AccentSoftColor">#3C1A17</Color>
     <Color x:Key="SuccessColor">#3DDC97</Color>
     <Color x:Key="DangerColor">#FF6B6B</Color>
     <!-- ========================================================= -->

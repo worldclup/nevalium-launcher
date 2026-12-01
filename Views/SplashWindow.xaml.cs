@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Windows;
 using System.Windows.Threading;
+using FlockLauncher.Services;
 
 namespace FlockLauncher.Views;
 
@@ -15,19 +16,6 @@ public partial class SplashWindow : Window
     const int Scale = 2;          // upscale the block mask for a denser "made of code" look
     const int Gap = 2;            // blank columns between letters
     const string Charset = "01{}[]()<>/\\|=+-*#%&$;:.!?abcdefxyzABXY2357";
-
-    static readonly Dictionary<char, string[]> Font = new()
-    {
-        ['N'] = new[] { "#    #", "##   #", "# #  #", "#  # #", "#   ##", "#    #" },
-        ['E'] = new[] { "######", "#",      "#####",  "#",      "#",      "######" },
-        ['V'] = new[] { "#    #", "#    #", "#    #", " #  # ", " #  # ", "  ##  " },
-        ['A'] = new[] { "  ##  ", " #  # ", "#    #", "######", "#    #", "#    #" },
-        ['L'] = new[] { "#",      "#",      "#",      "#",      "#",      "######" },
-        ['I'] = new[] { "#####",  "  #",    "  #",    "  #",    "  #",    "#####"  },
-        ['U'] = new[] { "#    #", "#    #", "#    #", "#    #", "#    #", " #### " },
-        ['M'] = new[] { "#    #", "##  ##", "# ## #", "#    #", "#    #", "#    #" },
-    };
-    const int BaseRows = 6;
 
     bool[,] _mask = new bool[0, 0];   // word mask [row, col]: true = filled
     int _rows, _cols;                 // word size
@@ -58,45 +46,7 @@ public partial class SplashWindow : Window
 
     void BuildMask()
     {
-        // 1) pad each glyph to a fixed width
-        var glyphs = new List<bool[][]>();
-        foreach (var ch in Word)
-        {
-            var g = Font[ch];
-            int w = 0;
-            foreach (var r in g) w = Math.Max(w, r.Length);
-            var cells = new bool[BaseRows][];
-            for (int r = 0; r < BaseRows; r++)
-            {
-                cells[r] = new bool[w];
-                var row = r < g.Length ? g[r] : "";
-                for (int c = 0; c < w; c++) cells[r][c] = c < row.Length && row[c] == '#';
-            }
-            glyphs.Add(cells);
-        }
-
-        int baseCols = 0;
-        foreach (var gl in glyphs) baseCols += gl[0].Length;
-        baseCols += Gap * (glyphs.Count - 1);
-
-        // 2) compose + upscale
-        _rows = BaseRows * Scale;
-        _cols = baseCols * Scale;
-        _mask = new bool[_rows, _cols];
-
-        int x = 0;
-        foreach (var gl in glyphs)
-        {
-            int w = gl[0].Length;
-            for (int r = 0; r < BaseRows; r++)
-                for (int c = 0; c < w; c++)
-                    if (gl[r][c])
-                        for (int dr = 0; dr < Scale; dr++)
-                            for (int dc = 0; dc < Scale; dc++)
-                                _mask[r * Scale + dr, (x + c) * Scale + dc] = true;
-            x += w + Gap;
-        }
-
+        _mask = AsciiArt.Mask(Word, Scale, Gap, out _rows, out _cols);
         _bigRows = _rows + PadR * 2;
         _bigCols = _cols + PadC * 2;
     }
