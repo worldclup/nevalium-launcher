@@ -35,12 +35,13 @@ public partial class MainWindow : Window
         _ = LoadPlaceIconsAsync();
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-        timer.Tick += (_, _) =>
+        timer.Tick += async (_, _) =>
         {
-            StatsText.Text =
+            // Sample resources off the UI thread: the CPU perf-counter can block on first reads.
+            StatsText.Text = await Task.Run(() =>
                 $"RAM {ResourceMonitor.RamPercent()}%   CPU {ResourceMonitor.CpuPercent()}%   " +
                 $"Roblox instances: {ResourceMonitor.RobloxCount()}   " +
-                $"Multi-instance mutex: {(MutexHolder.Held ? "OK" : "NOT held (Roblox already open?)")}";
+                $"Multi-instance mutex: {(MutexHolder.Held ? "OK" : "NOT held (Roblox already open?)")}");
 
             // Notice clients that were closed outside the launcher.
             foreach (var a in _accounts)
@@ -53,6 +54,7 @@ public partial class MainWindow : Window
             }
         };
         timer.Start();
+        _ = Task.Run(() => { try { ResourceMonitor.CpuPercent(); } catch { } });   // warm up the CPU counter
     }
 
     // ---------- system tray (minimize to tray on close) ----------

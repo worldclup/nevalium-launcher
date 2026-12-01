@@ -1,0 +1,46 @@
+<Window x:Class="FlockLauncher.Views.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        SizeToContent="WidthAndHeight" Topmost="True">
+    <Window.Resources>
+        <!-- soft white ink for the letters -->
+        <LinearGradientBrush x:Key="Neon" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FFFFFF" Offset="0.0"/>
+            <GradientStop Color="#F2F6FF" Offset="0.55"/>
+            <GradientStop Color="#D8E2F0" Offset="1.0"/>
+        </LinearGradientBrush>
+    </Window.Resources>
+
+    <!-- the code field IS the whole window; no frame/padding -->
+    <Grid Background="#000000">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <!-- full ASCII code field -->
+            <TextBlock x:Name="Back" FontFamily="Cascadia Mono, Consolas, Courier New"
+                       FontSize="12" LineHeight="12" LineStackingStrategy="BlockLineHeight"
+                       Foreground="#23232B"/>
+            <!-- two overlapping monospace layers (glow + sharp), perfectly aligned -->
+            <TextBlock x:Name="Glow" FontFamily="Cascadia Mono, Consolas, Courier New"
+                       FontSize="12" LineHeight="12" LineStackingStrategy="BlockLineHeight"
+                       Foreground="{StaticResource Neon}">
+                <TextBlock.Effect>
+                    <BlurEffect Radius="15"/>
+                </TextBlock.Effect>
+            </TextBlock>
+            <TextBlock x:Name="Front" FontFamily="Cascadia Mono, Consolas, Courier New"
+                       FontSize="12" LineHeight="12" LineStackingStrategy="BlockLineHeight"
+                       Foreground="{StaticResource Neon}"/>
+        </Grid>
+
+        <!-- ASCII loading bar, pinned to the very bottom -->
+        <TextBlock x:Name="Bar" Grid.Row="1" FontFamily="Cascadia Mono, Consolas, Courier New"
+                   FontSize="12" LineHeight="13" LineStackingStrategy="BlockLineHeight"
+                   Foreground="#C8D2E0" HorizontalAlignment="Center" Margin="0,2,0,4"/>
+    </Grid>
+</Window>
