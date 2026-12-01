@@ -22,7 +22,7 @@ public partial class App : Application
         MainWindow = main;
         main.Show();   // fully renders off-screen (not visible)
 
-        var splash = new SplashWindow();
+        var splash = new LogoSplashWindow();
         splash.Completed += () =>
         {
             var area = SystemParameters.WorkArea;
