@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -16,10 +17,14 @@ public partial class MainWindow : Window
     readonly LaunchQueue _queue = new();
     readonly Dictionary<Guid, CancellationTokenSource> _runs = new();
 
+    System.Windows.Forms.NotifyIcon? _tray;
+    bool _reallyExit;
+
     public MainWindow()
     {
         InitializeComponent();
         TitleBarTheme.Apply(this);
+        SetupTrayIcon();
         _accounts = new ObservableCollection<Account>(_store.Load());
         _places = new ObservableCollection<Place>(_placeStore.Load());
         Grid.ItemsSource = _accounts;
@@ -48,6 +53,82 @@ public partial class MainWindow : Window
             }
         };
         timer.Start();
+    }
+
+    // ---------- system tray (minimize to tray on close) ----------
+
+    void SetupTrayIcon()
+    {
+        _tray = new System.Windows.Forms.NotifyIcon { Text = "Nevalium Launcher" };
+        _tray.Icon = LoadTrayIcon();   // must be set, or the tray shows nothing
+
+        var menu = new System.Windows.Forms.ContextMenuStrip();
+        menu.Items.Add("Open Nevalium Launcher", null, (_, _) => ShowFromTray());
+        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+        menu.Items.Add("Exit", null, (_, _) => ExitApp());
+        _tray.ContextMenuStrip = menu;
+        _tray.DoubleClick += (_, _) => ShowFromTray();
+
+        _tray.Visible = true;          // show only after Icon is assigned
+        Closing += MainWindow_Closing;
+    }
+
+    static System.Drawing.Icon LoadTrayIcon()
+    {
+        // 1) embedded app.ico resource
+        try
+        {
+            var res = System.Windows.Application.GetResourceStream(new Uri("Assets/app.ico", UriKind.Relative));
+            if (res != null) return new System.Drawing.Icon(res.Stream);
+        }
+        catch { }
+
+        // 2) the icon baked into the running exe
+        try
+        {
+            var exe = Environment.ProcessPath;
+            if (exe != null)
+            {
+                var ico = System.Drawing.Icon.ExtractAssociatedIcon(exe);
+                if (ico != null) return ico;
+            }
+        }
+        catch { }
+
+        // 3) never null -> the tray icon always appears
+        return System.Drawing.SystemIcons.Application;
+    }
+
+    void MainWindow_Closing(object? sender, CancelEventArgs e)
+    {
+        if (_reallyExit)
+        {
+            _tray?.Dispose();
+            _tray = null;
+            return;
+        }
+
+        // Closing (X) hides to the tray instead of quitting, so running instances keep being tracked.
+        e.Cancel = true;
+        Hide();
+        _tray?.ShowBalloonTip(1500, "Nevalium Launcher",
+            "Still running in the tray. Right-click the icon -> Exit to quit.",
+            System.Windows.Forms.ToolTipIcon.Info);
+    }
+
+    void ShowFromTray()
+    {
+        Show();
+        WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    void ExitApp()
+    {
+        _reallyExit = true;
+        _tray?.Dispose();
+        _tray = null;
+        System.Windows.Application.Current.Shutdown();
     }
 
     // ---------- helpers ----------
