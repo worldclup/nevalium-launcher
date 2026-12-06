@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using FlockLauncher.Models;
 using FlockLauncher.Services;
+using static FlockLauncher.Services.SettingsStore;
 
 namespace FlockLauncher.Views;
 
@@ -33,6 +34,7 @@ public partial class MainWindow : Window
         RefreshMapNames();
         _ = LoadAvatarsAsync();
         _ = LoadPlaceIconsAsync();
+        LoadSettings();
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         timer.Tick += async (_, _) =>
@@ -224,6 +226,37 @@ public partial class MainWindow : Window
     {
         bool on = (sender as CheckBox)?.IsChecked == true;
         foreach (var a in _accounts) a.IsChecked = on;
+    }
+
+    // ---------- maps ----------
+
+    // ---------- settings ----------
+
+    void LoadSettings()
+    {
+        var s = SettingsStore.Load();
+        DelayBox.Text = s.Delay.ToString();
+        RamBox.Text = s.MaxRam.ToString();
+        CpuBox.Text = s.MaxCpu.ToString();
+    }
+
+    void SaveSettings()
+    {
+        if (!int.TryParse(DelayBox.Text, out var d)) d = 25;
+        if (!int.TryParse(RamBox.Text, out var r)) r = 80;
+        if (!int.TryParse(CpuBox.Text, out var c)) c = 85;
+        SettingsStore.Save(new LauncherSettings { Delay = d, MaxRam = r, MaxCpu = c });
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        SaveSettings();
+        base.OnClosed(e);
+    }
+
+    void ArrangeWindows_Click(object sender, RoutedEventArgs e)
+    {
+        new WindowArrangerWindow { Owner = this }.ShowDialog();
     }
 
     // ---------- maps ----------

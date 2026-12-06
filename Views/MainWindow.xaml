@@ -31,6 +31,9 @@
                         Foreground="{DynamicResource SuccessBrush}" Click="RunChecked_Click"/>
                 <Button Style="{StaticResource IconButton}" Content="&#xE71A;" ToolTip="Stop checked accounts"
                         Foreground="{DynamicResource DangerBrush}" Margin="8,0,0,0" Click="StopChecked_Click"/>
+                <Border Width="1" Height="22" Background="{DynamicResource LineBrush}" Margin="14,0,14,0"/>
+                <Button Style="{StaticResource IconButton}" Content="&#xE78B;" ToolTip="Arrange Roblox windows"
+                        Foreground="{DynamicResource AccentBrush}" Click="ArrangeWindows_Click"/>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
