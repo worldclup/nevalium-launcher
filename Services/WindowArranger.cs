@@ -19,15 +19,22 @@ public static class WindowArranger
 
     delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
 
-    const uint SWP_NOZORDER = 0x0004;
-    const uint SWP_SHOWWINDOW = 0x0040;
-    const int SW_RESTORE = 9;
+    const uint SWP_NOZORDER          = 0x0004;
+    const uint SWP_SHOWWINDOW         = 0x0040;
+    const uint SWP_NOSENDCHANGING     = 0x0400;  // bypasses WM_WINDOWPOSCHANGING → defeats Roblox min-size enforcement
+    const int  SW_RESTORE             = 9;
+
+    // Window style manipulation for borderless force-resize
+    [DllImport("user32.dll")] static extern int  GetWindowLong(IntPtr hwnd, int idx);
+    [DllImport("user32.dll")] static extern int  SetWindowLong(IntPtr hwnd, int idx, int val);
+    const int GWL_STYLE    = -16;
+    const int WS_CAPTION   = 0x00C00000;
+    const int WS_THICKFRAME= 0x00040000;
 
     static readonly HashSet<int> RobloxPids = new();
 
     public static List<RobloxWindow> GetWindows()
     {
-        // refresh pid list
         RobloxPids.Clear();
         foreach (var p in Process.GetProcessesByName("RobloxPlayerBeta"))
         { RobloxPids.Add(p.Id); p.Dispose(); }
@@ -48,13 +55,18 @@ public static class WindowArranger
         return list;
     }
 
-    /// <summary>Tiles windows in a grid within the given screen rect.</summary>
-    public static void Arrange(IList<RobloxWindow> windows, System.Drawing.Rectangle area, int cols)
+    /// <summary>
+    /// Tiles windows in a grid within the given screen rect.
+    /// forceResize=true strips caption/border and uses SWP_NOSENDCHANGING to bypass Roblox's minimum-size guard.
+    /// </summary>
+    public static void Arrange(IList<RobloxWindow> windows, System.Drawing.Rectangle area, int cols, bool forceResize = false)
     {
         if (windows.Count == 0) return;
         int rows = (int)Math.Ceiling(windows.Count / (double)cols);
         int w = area.Width / cols;
         int h = area.Height / rows;
+
+        uint flags = SWP_NOZORDER | SWP_SHOWWINDOW | SWP_NOSENDCHANGING;
 
         for (int i = 0; i < windows.Count; i++)
         {
@@ -65,7 +77,15 @@ public static class WindowArranger
 
             var hwnd = windows[i].Hwnd;
             if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
-            SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h, SWP_NOZORDER | SWP_SHOWWINDOW);
+
+            if (forceResize)
+            {
+                // Strip caption + resize border so Roblox can't snap back via WM_NCCALCSIZE
+                int style = GetWindowLong(hwnd, GWL_STYLE);
+                SetWindowLong(hwnd, GWL_STYLE, style & ~WS_CAPTION & ~WS_THICKFRAME);
+            }
+
+            SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h, flags);
         }
     }
 }

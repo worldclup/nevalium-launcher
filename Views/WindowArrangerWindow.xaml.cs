@@ -53,7 +53,8 @@ public partial class WindowArrangerWindow : Window
         var b = screen.WorkingArea;
         var area = new System.Drawing.Rectangle(b.X + pad, b.Y + pad, b.Width - pad * 2, b.Height - pad * 2);
 
-        WindowArranger.Arrange(targets, area, cols);
+        bool force = ForceResizeCheck.IsChecked == true;
+        WindowArranger.Arrange(targets, area, cols, force);
     }
 
     record MonitorItem(string Label, Screen Screen)
