@@ -24,6 +24,52 @@ public static class RobloxAuth
         return (j.GetProperty("id").GetInt64(), j.GetProperty("name").GetString() ?? "");
     }
 
+    /// <summary>
+    /// Logs in with username+password and returns the .ROBLOSECURITY cookie value.
+    /// Returns null on bad credentials; throws on network/CSRF failure.
+    /// </summary>
+    public static async Task<string?> LoginAsync(string username, string password)
+    {
+        const string url = "https://auth.roblox.com/v2/login";
+
+        // First attempt gets us the CSRF token (always 403 on first try).
+        async Task<HttpResponseMessage> Send(string? csrf)
+        {
+            var r = new HttpRequestMessage(HttpMethod.Post, url);
+            r.Headers.Add("User-Agent", "FlockLauncher/0.1");
+            if (csrf != null) r.Headers.Add("X-CSRF-TOKEN", csrf);
+            r.Content = JsonContent.Create(new { ctype = "Username", cvalue = username, password });
+            return await Http.SendAsync(r);
+        }
+
+        var res = await Send(null);
+        if (res.Headers.TryGetValues("x-csrf-token", out var t) && !res.IsSuccessStatusCode)
+        {
+            res.Dispose();
+            res = await Send(t.First());
+        }
+
+        using (res)
+        {
+            if (!res.IsSuccessStatusCode) return null;   // wrong credentials
+
+            // Extract .ROBLOSECURITY from Set-Cookie
+            if (res.Headers.TryGetValues("Set-Cookie", out var cookies))
+            {
+                foreach (var c in cookies)
+                {
+                    // Format: .ROBLOSECURITY=<value>; ...
+                    var idx = c.IndexOf(".ROBLOSECURITY=", StringComparison.Ordinal);
+                    if (idx < 0) continue;
+                    var val = c[(idx + 15)..];
+                    var end = val.IndexOf(';');
+                    return end >= 0 ? val[..end] : val;
+                }
+            }
+            return null;
+        }
+    }
+
     /// <summary>Exchanges the session cookie for a one-time launch ticket (CSRF handshake included).</summary>
     public static async Task<string> GetTicketAsync(string cookie)
     {

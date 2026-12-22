@@ -185,6 +185,22 @@ public partial class MainWindow : Window
 
     // ---------- accounts ----------
 
+    async void BulkLogin_Click(object sender, RoutedEventArgs e)
+    {
+        var win = new BulkLoginWindow { Owner = this };
+        if (win.ShowDialog() != true || win.Added.Count == 0) return;
+
+        foreach (var incoming in win.Added)
+        {
+            var existing = _accounts.FirstOrDefault(a => a.UserId == incoming.UserId);
+            if (existing != null) _accounts.Remove(existing);
+            _accounts.Add(incoming);
+        }
+        _store.Save(_accounts);
+        RefreshMapNames();
+        _ = LoadAvatarsAsync();
+    }
+
     async void AddAccount_Click(object sender, RoutedEventArgs e)
     {
         var login = new LoginWindow { Owner = this };
@@ -331,6 +347,20 @@ public partial class MainWindow : Window
         if (_runs.TryGetValue(a.Id, out var cts)) { try { cts.Cancel(); } catch (ObjectDisposedException) { } }
         if (a.ProcessId is int pid) { RobloxProcesses.Kill(pid); a.ProcessId = null; }
         a.Status = "Stopped";
+    }
+
+    void RowMoveUp_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowAccount(sender) is not Account a) return;
+        int i = _accounts.IndexOf(a);
+        if (i > 0) { _accounts.Move(i, i - 1); _store.Save(_accounts); }
+    }
+
+    void RowMoveDown_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowAccount(sender) is not Account a) return;
+        int i = _accounts.IndexOf(a);
+        if (i < _accounts.Count - 1) { _accounts.Move(i, i + 1); _store.Save(_accounts); }
     }
 
     void RowRun_Click(object sender, RoutedEventArgs e)

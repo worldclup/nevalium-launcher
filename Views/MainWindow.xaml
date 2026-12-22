@@ -24,6 +24,8 @@
             <StackPanel Orientation="Horizontal">
                 <Button Style="{StaticResource IconButton}" Content="&#xE8FA;" ToolTip="Add account"
                         Foreground="{DynamicResource AccentBrush}" Click="AddAccount_Click"/>
+                <Button Style="{StaticResource IconButton}" Content="&#xE8A5;" ToolTip="Bulk login (user::pass)"
+                        Foreground="{DynamicResource AccentBrush}" Margin="8,0,0,0" Click="BulkLogin_Click"/>
                 <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Delete checked accounts"
                         Foreground="{DynamicResource DangerBrush}" Margin="8,0,0,0" Click="Remove_Click"/>
                 <Border Width="1" Height="22" Background="{DynamicResource LineBrush}" Margin="14,0,14,0"/>
@@ -151,6 +153,20 @@
 
                 <!-- Status -->
                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
+
+                <!-- Reorder -->
+                <DataGridTemplateColumn Header="" Width="44">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Button Style="{StaticResource IconButton}" Content="&#xE70E;" FontSize="10"
+                                        ToolTip="Move up" Padding="2" Click="RowMoveUp_Click"/>
+                                <Button Style="{StaticResource IconButton}" Content="&#xE70D;" FontSize="10"
+                                        ToolTip="Move down" Padding="2" Margin="0,2,0,0" Click="RowMoveDown_Click"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
 
                 <!-- Row actions -->
                 <DataGridTemplateColumn Header="" Width="90">
