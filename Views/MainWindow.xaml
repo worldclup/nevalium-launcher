@@ -92,7 +92,8 @@
         </StackPanel>
 
         <DataGrid x:Name="Grid" AutoGenerateColumns="False" IsReadOnly="True"
-                  SelectionMode="Extended" CanUserAddRows="False">
+                  SelectionMode="Extended" CanUserAddRows="False"
+                  AllowDrop="True" Drop="Grid_Drop" DragOver="Grid_DragOver">
             <DataGrid.Columns>
 
                 <!-- Checkbox -->
@@ -154,16 +155,17 @@
                 <!-- Status -->
                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
 
-                <!-- Reorder -->
-                <DataGridTemplateColumn Header="" Width="44">
+                <!-- Drag handle -->
+                <DataGridTemplateColumn Header="" Width="32">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <Button Style="{StaticResource IconButton}" Content="&#xE70E;" FontSize="10"
-                                        ToolTip="Move up" Padding="2" Click="RowMoveUp_Click"/>
-                                <Button Style="{StaticResource IconButton}" Content="&#xE70D;" FontSize="10"
-                                        ToolTip="Move down" Padding="2" Margin="0,2,0,0" Click="RowMoveDown_Click"/>
-                            </StackPanel>
+                            <TextBlock Text="&#xE784;" FontSize="14"
+                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Cursor="SizeAll" ToolTip="Drag to reorder"
+                                       MouseMove="DragHandle_MouseMove"
+                                       PreviewMouseLeftButtonDown="DragHandle_MouseDown"/>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

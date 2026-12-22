@@ -349,18 +349,54 @@ public partial class MainWindow : Window
         a.Status = "Stopped";
     }
 
-    void RowMoveUp_Click(object sender, RoutedEventArgs e)
+    // ---------- drag-to-reorder ----------
+
+    Point _dragStart;
+    Account? _dragAccount;
+
+    void DragHandle_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (RowAccount(sender) is not Account a) return;
-        int i = _accounts.IndexOf(a);
-        if (i > 0) { _accounts.Move(i, i - 1); _store.Save(_accounts); }
+        _dragStart = e.GetPosition(null);
+        _dragAccount = (sender as FrameworkElement)?.DataContext as Account;
     }
 
-    void RowMoveDown_Click(object sender, RoutedEventArgs e)
+    void DragHandle_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (RowAccount(sender) is not Account a) return;
-        int i = _accounts.IndexOf(a);
-        if (i < _accounts.Count - 1) { _accounts.Move(i, i + 1); _store.Save(_accounts); }
+        if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed || _dragAccount == null) return;
+        var pos = e.GetPosition(null);
+        var diff = _dragStart - pos;
+        if (Math.Abs(diff.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(diff.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+
+        DragDrop.DoDragDrop((DependencyObject)sender, _dragAccount, DragDropEffects.Move);
+        _dragAccount = null;
+    }
+
+    void Grid_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(typeof(Account)) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    void Grid_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(typeof(Account))) return;
+        var dragged = (Account)e.Data.GetData(typeof(Account));
+
+        // find the row under the cursor
+        var hit = Grid.InputHitTest(e.GetPosition(Grid)) as DependencyObject;
+        while (hit != null && hit is not DataGridRow) hit = System.Windows.Media.VisualTreeHelper.GetParent(hit);
+        var target = (hit as DataGridRow)?.DataContext as Account;
+
+        if (target == null || target == dragged) return;
+
+        int from = _accounts.IndexOf(dragged);
+        int to   = _accounts.IndexOf(target);
+        if (from < 0 || to < 0) return;
+
+        _accounts.Move(from, to);
+        _store.Save(_accounts);
+        e.Handled = true;
     }
 
     void RowRun_Click(object sender, RoutedEventArgs e)
